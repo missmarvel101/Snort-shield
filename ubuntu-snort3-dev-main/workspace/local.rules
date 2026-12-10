@@ -1,0 +1,19 @@
+# ===== Custom IDS Rules - Mini Project =====
+
+# Rule 1: ICMP ping detect (reconnaissance)
+alert icmp any any -> any any ( msg:"ICMP Ping detected"; itype:8; sid:1000001; rev:1; )
+
+# Rule 2: Port scan - ek source se 5 sec mein 20+ SYN packets
+alert tcp any any -> any any ( msg:"Possible Port Scan (many SYN packets)"; flags:S; detection_filter:track by_src, count 20, seconds 5; sid:1000002; rev:1; )
+
+# Rule 3: SSH brute force - 60 sec mein port 22 pe 5+ attempts
+alert tcp any any -> any 22 ( msg:"Possible SSH Brute Force"; flags:S; detection_filter:track by_src, count 5, seconds 60; sid:1000003; rev:1; )
+
+# Rule 4: SQL Injection - URL mein UNION aur SELECT
+alert http any any -> any any ( msg:"SQL Injection attempt (UNION SELECT)"; http_uri; content:"union",nocase; content:"select",nocase,distance 0; sid:1000004; rev:1; )
+
+# Rule 5: XSS - URL mein <script>
+alert http any any -> any any ( msg:"XSS attempt (script tag in URL)"; http_uri; content:"<script",nocase; sid:1000005; rev:1; )
+
+# Rule 6: Directory traversal
+alert http any any -> any any ( msg:"Directory Traversal attempt"; http_raw_uri; content:"../"; content:"etc/passwd",nocase; sid:1000006; rev:2; )
